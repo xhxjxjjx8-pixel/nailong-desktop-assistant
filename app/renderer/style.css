@@ -128,3 +128,82 @@ header button,#win-controls{-webkit-app-region:no-drag}
 #win-close:hover{background:#c42b1c;color:#fff}
 header{position:relative;z-index:20;background:rgba(5,7,15,.55)}
 .modal{padding-top:52px}
+
+/* ===== v2.5 小屏质感：重排+粒子放大+边栏可收起+光影间距动画 ===== */
+body{background:radial-gradient(1100px 700px at 18% 18%,rgba(0,150,255,.14),transparent 62%),radial-gradient(900px 620px at 88% 88%,rgba(130,60,255,.13),transparent 62%),linear-gradient(160deg,#070b18,#04060e 70%)}
+#bg{background:radial-gradient(700px 420px at 50% -10%,rgba(80,200,255,.10),transparent 65%)}
+header{background:linear-gradient(180deg,rgba(16,28,56,.72),rgba(6,10,22,.55));border-bottom:1px solid rgba(127,227,255,.22);box-shadow:0 10px 34px rgba(0,0,0,.38);backdrop-filter:blur(14px)}
+.layout-btn{padding:6px 12px;font-size:13px;border-radius:999px;color:#bfefff}
+.layout-btn.off{opacity:.45}
+section{background:linear-gradient(165deg,rgba(18,32,64,.78),rgba(7,13,30,.82));border:1px solid rgba(127,227,255,.24);box-shadow:inset 0 1px 0 rgba(190,240,255,.09),0 18px 44px rgba(0,0,0,.34);border-radius:18px}
+button{transition:transform .16s ease,filter .16s ease,box-shadow .16s ease,background .16s ease}
+button:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,160,255,.22)}
+button:active{transform:translateY(0) scale(.985)}
+.plugin{background:linear-gradient(150deg,rgba(20,44,86,.72),rgba(9,18,40,.72));border-radius:13px}
+.plugin:hover{border-color:rgba(127,227,255,.75)}
+#orb-wrap{position:relative;padding-top:2px}
+#orb-wrap::before{content:"";position:absolute;left:50%;top:46%;width:78%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(0,190,255,.26),rgba(90,80,255,.10) 46%,transparent 68%);filter:blur(6px);pointer-events:none}
+#orb{position:relative;width:min(100%,42vh,340px);filter:drop-shadow(0 0 26px rgba(0,190,255,.34))}
+#state{display:inline-block;margin-top:2px;padding:3px 14px 3px 18px;border:1px solid rgba(127,227,255,.30);border-radius:999px;background:rgba(8,20,44,.62);box-shadow:inset 0 1px 0 rgba(190,240,255,.10)}
+.msg{box-shadow:0 8px 24px rgba(0,0,0,.22);animation:msg-in .28s ease both}
+@keyframes msg-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+#input{transition:border-color .18s ease,box-shadow .18s ease;border-radius:14px}
+#input:focus{outline:none;border-color:rgba(127,227,255,.85);box-shadow:0 0 0 3px rgba(0,180,255,.16),0 10px 28px rgba(0,0,0,.28)}
+#btn-send{border-radius:14px;box-shadow:0 8px 22px rgba(0,130,255,.26)}
+#preview{background:radial-gradient(520px 320px at 50% 0,rgba(0,160,255,.10),transparent 65%),rgba(3,8,20,.72);border-radius:14px}
+::-webkit-scrollbar-thumb:hover{background:rgba(127,227,255,.55)}
+/* 边栏收起：对话吃掉腾出的宽度 */
+body.hide-left #left{display:none}
+body.hide-right #right{display:none}
+body.hide-left main{grid-template-columns:minmax(360px,1fr) minmax(280px,30vw)}
+body.hide-right main{grid-template-columns:minmax(260px,26vw) minmax(360px,1fr)}
+body.hide-left.hide-right main{grid-template-columns:minmax(0,1fr)}
+body.hide-left.hide-right #center{max-width:980px;width:100%;margin:0 auto}
+/* 中屏：粒子别被压小，左栏给足 */
+@media (max-width:1180px){
+  #orb{width:min(100%,38vh,300px)}
+  #usage{max-width:34vw}
+}
+/* 小屏重排：左栏瘦身只留粒子+插件，对话优先；预览默认可收起 */
+@media (max-width:920px){
+  main{gap:10px;padding:10px;grid-template-columns:minmax(196px,32vw) 1fr}
+  section{padding:12px;border-radius:16px}
+  #orb{width:min(100%,34vh,252px)}
+  #plugins{grid-template-columns:1fr 1fr;gap:7px;margin:10px 0 2px}
+  .plugin{padding:8px 7px;text-align:center}
+  .plugin b{justify-content:center;font-size:13px}
+  header{gap:8px;padding:6px 10px}
+  #usage{display:none}
+  .layout-btn,#btn-settings{padding:6px 10px;font-size:12px}
+  body.hide-left main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(150px,32vh)}
+  body.hide-right main{grid-template-columns:minmax(196px,34vw) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+  body.hide-left.hide-right main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+  #drafts-box{max-height:92px}
+  .msg{max-width:92%;padding:9px 12px}
+}
+/* 很小/矮屏：粒子仍然是主角，插件一排紧凑 */
+@media (max-width:640px){
+  #orb{width:min(58vw,30vh,220px)}
+  #plugins{grid-template-columns:repeat(3,1fr)}
+  .plugin b{font-size:12px;gap:4px}
+  #inputbar{gap:7px}
+  #btn-mic{padding:8px 10px}
+}
+@media (max-height:700px){
+  #orb{width:min(100%,36vh,268px)}
+  #state{font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  .msg{animation:none}
+  button{transition:none}
+}
+/* v2.5 截图复核修正：中屏预览头不竖排、插件只留图标+名字不挤 */
+#preview-head h3{white-space:nowrap}
+#preview-head button{white-space:nowrap}
+@media (max-width:1180px){
+  .plugin .pdesc{display:none}
+  .plugin{text-align:center;padding:9px 7px}
+  .plugin b{justify-content:center}
+  #preview-head{gap:6px}
+  #preview-head button{padding:6px 8px;font-size:12px}
+}

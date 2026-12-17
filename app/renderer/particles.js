@@ -19,7 +19,14 @@
     var speed = state === 'thinking' ? 0.02 : state === 'speaking' ? 0.012 : state === 'listening' ? 0.008 : 0.004;
     angle += speed;
     energy += ((state === 'speaking' || state === 'listening' ? 1 : 0) - energy) * 0.05;
-    var base = 142 + Math.sin(Date.now() / 700) * 5 + energy * 22;
+    var base = 150 + Math.sin(Date.now() / 700) * 5 + energy * 20;
+    // 核心辉光，让粒子球有体积感而不是一层点
+    var glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, base * 1.25);
+    glow.addColorStop(0, 'rgba(90,210,255,' + (0.16 + energy * 0.12) + ')');
+    glow.addColorStop(0.55, 'rgba(70,110,255,0.07)');
+    glow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(cx, cy, base * 1.25, 0, Math.PI * 2); ctx.fill();
     var cosA = Math.cos(angle), sinA = Math.sin(angle);
     var tilt = 0.42, cosT = Math.cos(tilt), sinT = Math.sin(tilt);
     var drawn = [];
@@ -37,16 +44,20 @@
       var d = drawn[j];
       var depth = (d.z + 1) / 2; // 0 后 1 前
       var hue = 195 + depth * 70;
-      ctx.fillStyle = 'hsla(' + hue + ',100%,' + (45 + depth * 35) + '%,' + (0.4 + depth * 0.6) + ')';
+      ctx.fillStyle = 'hsla(' + hue + ',100%,' + (50 + depth * 36) + '%,' + (0.45 + depth * 0.55) + ')';
       ctx.beginPath();
-      ctx.arc(d.sx, d.sy, (0.7 + depth * 1.9) * d.scale, 0, Math.PI * 2);
+      ctx.arc(d.sx, d.sy, (0.85 + depth * 2.15) * d.scale, 0, Math.PI * 2);
       ctx.fill();
     }
     // 外圈光环
     ctx.strokeStyle = 'rgba(90,200,255,' + (0.25 + energy * 0.4) + ')';
     ctx.lineWidth = 1.2;
     ctx.beginPath();
-    ctx.ellipse(cx, cy, base * 1.38, base * 0.42, -0.35, 0, Math.PI * 2);
+    ctx.ellipse(cx, cy, base * 1.34, base * 0.41, -0.35, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(150,120,255,' + (0.13 + energy * 0.22) + ')';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, base * 1.22, base * 0.52, 0.5, 0, Math.PI * 2);
     ctx.stroke();
     requestAnimationFrame(draw);
   }

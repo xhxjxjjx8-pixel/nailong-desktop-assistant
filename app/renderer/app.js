@@ -655,6 +655,28 @@
     $('modal-settings').classList.remove('hidden');
   }
   $('btn-settings').onclick = openSettings;
+  // 边栏/预览台收起（小屏腾地方给对话和粒子球），状态记本地，下次打开还是这样
+  function applyLayout() {
+    var left = document.body.classList.contains('hide-left');
+    var right = document.body.classList.contains('hide-right');
+    $('btn-toggle-left').setAttribute('aria-pressed', left ? 'true' : 'false');
+    $('btn-toggle-right').setAttribute('aria-pressed', right ? 'true' : 'false');
+    $('btn-toggle-left').classList.toggle('off', left);
+    $('btn-toggle-right').classList.toggle('off', right);
+    try { localStorage.setItem('nailong-layout', JSON.stringify({ left: left, right: right })); } catch (e) {}
+  }
+  try {
+    var savedLayout = JSON.parse(localStorage.getItem('nailong-layout') || 'null');
+    if (savedLayout) {
+      document.body.classList.toggle('hide-left', !!savedLayout.left);
+      document.body.classList.toggle('hide-right', !!savedLayout.right);
+    } else if (window.innerWidth < 920) {
+      document.body.classList.add('hide-right'); // 小屏第一次打开先收预览，对话不挤；点顶栏「预览」能展开
+    }
+  } catch (e) {}
+  $('btn-toggle-left').onclick = function () { document.body.classList.toggle('hide-left'); applyLayout(); };
+  $('btn-toggle-right').onclick = function () { document.body.classList.toggle('hide-right'); applyLayout(); };
+  applyLayout();
   // 自定义标题栏（无边框窗口一体化）
   var MAX_SVG = '<svg width="12" height="12" viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>';
   var RESTORE_SVG = '<svg width="12" height="12" viewBox="0 0 12 12"><rect x="1" y="3.5" width="7.5" height="7.5" fill="none" stroke="currentColor" stroke-width="1.1"/><path d="M3.5 3.5v-2h7.5v7.5h-2" fill="none" stroke="currentColor" stroke-width="1.1"/></svg>';
