@@ -1,11 +1,11 @@
 {
- "version": "2.1.0",
+ "version": "2.2.0",
  "notes": "奶龙桌面助理自动更新",
  "files": [
   {
    "path": "main.js",
-   "sha256": "1d514aa1902d16891f1a481e5eebef4e2a8e33ae3a97e1f4811f8ace44a56003",
-   "size": 9392
+   "sha256": "d499c8e2392ea63d4ef8969287a7e91cefadf3f0b04c5c9f50be3d60dc2a8c05",
+   "size": 9688
   },
   {
    "path": "moss-tts.js",
@@ -14,8 +14,8 @@
   },
   {
    "path": "package.json",
-   "sha256": "6c89e9f6fbe577aa4c2b8a6c0b9957b7c0267d22e5b176d4672559c77a62cad5",
-   "size": 156
+   "sha256": "8158b452cd13240133291c699df7dcc752d536565a7eb6abe6f16613278d9fce",
+   "size": 177
   },
   {
    "path": "preload.js",
@@ -64,8 +64,8 @@
   },
   {
    "path": "renderer/style.css",
-   "sha256": "535e61507f825dc815e582ba2ee1148afa9c440096896f6fb5552f6dc3e0f5b8",
-   "size": 4597
+   "sha256": "86d685c53b1dfb72d207f436106c1c34257f2ebc0fc0eb2247f18e70e89d4256",
+   "size": 7356
   },
   {
    "path": "node_modules/.package-lock.json",

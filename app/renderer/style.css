@@ -54,3 +54,67 @@ h3 small{color:#5f7fb8;font-weight:400}
 .card label{display:block;margin:14px 0;font-size:14px}
 .card input,.card select{width:100%;margin-top:6px;padding:10px;border-radius:8px;border:1px solid rgba(90,180,255,.4);background:#050c1e;color:#eaf6ff;font-size:14px}
 .card .row{display:flex;gap:10px;margin-top:18px}
+
+/* ===== v2.2 响应式排版：按电脑屏幕/窗口大小自适应 ===== */
+:root{--fs:clamp(13px,0.55vw + 9px,16px);--gap:clamp(8px,1vw,16px);--pad:clamp(10px,1vw,18px)}
+body{font-size:var(--fs)}
+header{padding:8px var(--pad);gap:var(--gap);flex-wrap:wrap}
+.logo{font-size:clamp(17px,1.2vw + 8px,22px)}
+#usage{font-size:clamp(11px,.7vw + 6px,13px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main{grid-template-columns:minmax(260px,24vw) minmax(360px,1fr) minmax(280px,27vw);gap:var(--gap);padding:var(--gap)}
+section{padding:var(--pad);min-width:0}
+#orb{width:min(100%,38vh,320px);height:auto;aspect-ratio:1}
+#plugins{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}
+.plugin{padding:9px 10px}
+.msg{font-size:clamp(14px,.5vw + 9px,16px);max-width:min(86%,720px)}
+#input{font-size:clamp(14px,.5vw + 9px,16px);min-width:0}
+#inputbar{align-items:stretch}
+#btn-send{flex:none;padding:8px clamp(12px,1.4vw,22px)}
+#btn-mic{flex:none}
+.card{max-height:92vh;overflow:auto}
+.card .row{flex-wrap:wrap}
+/* 中等窗口：预览台变窄，左栏收一点，对话优先 */
+@media (max-width:1180px){
+  main{grid-template-columns:minmax(240px,27vw) minmax(340px,1fr) minmax(230px,24vw)}
+  #orb{width:min(100%,32vh,260px)}
+  .logo span{display:none}
+}
+/* 窄窗口：两栏，预览台移到对话下方，不挤对话 */
+@media (max-width:920px){
+  main{grid-template-columns:minmax(220px,34vw) 1fr;grid-template-rows:minmax(0,1fr) minmax(150px,32vh)}
+  #left{grid-row:1/3}
+  #center{min-height:0}
+  #right{min-height:0}
+  #orb{width:min(100%,26vh,220px)}
+  #projects-box{display:none}
+  #drafts-box{max-height:110px}
+}
+/* 很窄/矮：单栏堆叠，粒子球缩小，插件横排 */
+@media (max-width:640px){
+  main{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) minmax(120px,26vh);overflow:auto}
+  #left{grid-row:auto}
+  #orb{width:min(46vw,20vh,170px)}
+  #plugins{grid-template-columns:repeat(auto-fit,minmax(100px,1fr));margin:8px 0}
+  #projects-box{display:none}
+  #usage{display:none}
+}
+@media (max-height:700px){
+  #orb{width:min(100%,30vh,240px)}
+  #plugins{margin:8px 0}
+  .plugin{padding:7px 9px}
+  #drafts-box{max-height:100px}
+}
+/* 大屏：别空着，栏宽和字号上限放大，对话居中限宽 */
+@media (min-width:1700px){
+  main{grid-template-columns:400px minmax(560px,1fr) 460px;max-width:2100px;margin:0 auto;width:100%}
+  #orb{width:min(100%,42vh,360px)}
+}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:rgba(90,180,255,.35);border-radius:4px}
+::-webkit-scrollbar-track{background:transparent}
+@media (max-width:920px){
+  #left{overflow:auto}
+  #plugins{grid-template-columns:1fr 1fr;gap:6px}
+  .plugin{padding:7px 8px;font-size:12px}
+  .plugin>span{display:none}
+}

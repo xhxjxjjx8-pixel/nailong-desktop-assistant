@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, shell, dialog, Notification, clipboard } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, dialog, Notification, clipboard, screen } = require('electron');
 const fs = require('fs');
 const path = require('path');
 
@@ -6,8 +6,12 @@ let win = null;
 function storePath() { return path.join(app.getPath('userData'), 'nailong-store.json'); }
 
 function createWindow() {
+  // 按电脑屏幕大小开窗：占工作区约92%，大屏上限1500x950，小屏不溢出
+  const wa = screen.getPrimaryDisplay().workAreaSize;
+  const W = Math.max(760, Math.min(1500, Math.round(wa.width * 0.92)));
+  const H = Math.max(560, Math.min(950, Math.round(wa.height * 0.92)));
   win = new BrowserWindow({
-    width: 1280, height: 820, minWidth: 980, minHeight: 640,
+    width: W, height: H, minWidth: 640, minHeight: 520,
     backgroundColor: '#05070f', autoHideMenuBar: true,
     title: '奶龙桌面助理',
     icon: path.join(__dirname, 'icon.png'),

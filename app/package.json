@@ -1,1 +1,9 @@
-{"description": "奶龙桌面私人AI助理", "main": "main.js", "name": "nailong-desktop-assistant", "version": "2.1.0", "dependencies": {"ws": "^8.23.3"}}
+{
+  "description": "奶龙桌面私人AI助理",
+  "main": "main.js",
+  "name": "nailong-desktop-assistant",
+  "version": "2.2.0",
+  "dependencies": {
+    "ws": "^8.23.3"
+  }
+}
