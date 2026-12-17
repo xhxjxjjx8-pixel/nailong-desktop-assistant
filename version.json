@@ -1,0 +1,171 @@
+{
+ "version": "2.0.0",
+ "notes": "奶龙桌面助理自动更新",
+ "files": [
+  {
+   "path": "main.js",
+   "sha256": "5f384de3472dc446393376d75cd7e3b02727f590db1d6e05c23be4bac9b86d6e",
+   "size": 8841
+  },
+  {
+   "path": "moss-tts.js",
+   "sha256": "7e35b884a0dc84e3d581a2171d92230a3e32d2f0eb888e8efead4e53128d16bc",
+   "size": 6554
+  },
+  {
+   "path": "package.json",
+   "sha256": "f7ac66e2ec1f3fe6eb1ca68db98eaae21320c628b8f538137396c8d778b386a2",
+   "size": 156
+  },
+  {
+   "path": "preload.js",
+   "sha256": "e4bc4f3bfa0262dafffdddbdaa606700940e8a7b1cf822982d97bf39d4b2b0a1",
+   "size": 1213
+  },
+  {
+   "path": "tts.js",
+   "sha256": "2a0894ccd080a5c5b21623dfb7e51d2d70e0bb6e06c5d8c6caf7a239bf5e9018",
+   "size": 13007
+  },
+  {
+   "path": "updater.js",
+   "sha256": "dd4ffa65d5725fedd320e476efc93b16ac7fbc248928af1ff08de3abca36ea7c",
+   "size": 8402
+  },
+  {
+   "path": "renderer/app.js",
+   "sha256": "db8e024f68f4242601003a8151d0e8966b32cda995dd9ed3c602d94bba30dabd",
+   "size": 32448
+  },
+  {
+   "path": "renderer/core.js",
+   "sha256": "97764dcac8730a93ad7bc04213add99676d0bde6f6e087502b430485e42b7b89",
+   "size": 7110
+  },
+  {
+   "path": "renderer/icons.js",
+   "sha256": "bbc65d869a28c25380ad7fa32999a984c2dc0d4a05bd55627a29b9157255c20b",
+   "size": 1378
+  },
+  {
+   "path": "renderer/index.html",
+   "sha256": "0a6e15fa5d98e86b2412307d17fc629a45ba51098e4f96d041602a259a215eaa",
+   "size": 4927
+  },
+  {
+   "path": "renderer/particles.js",
+   "sha256": "d2d7f3c786bf5e9bf9604cfb087f32f6ccafca0787f6adfb5542677258dcc975",
+   "size": 2494
+  },
+  {
+   "path": "renderer/plugins.js",
+   "sha256": "b72754aacfd0fa92995ef3ad6556d08388909a3007cd27b741f5268f1b3c437d",
+   "size": 2969
+  },
+  {
+   "path": "renderer/style.css",
+   "sha256": "535e61507f825dc815e582ba2ee1148afa9c440096896f6fb5552f6dc3e0f5b8",
+   "size": 4597
+  },
+  {
+   "path": "node_modules/.package-lock.json",
+   "sha256": "7096202a6b70ef7a7ad25039c5e0a10e1086a62b8f4707b7c4fc7ee6cd3de607",
+   "size": 662
+  },
+  {
+   "path": "node_modules/ws/LICENSE",
+   "sha256": "2b29dcfe0d6471f7e8c92c5fb38c9f93edee10330937055440192f1832b1ecef",
+   "size": 1183
+  },
+  {
+   "path": "node_modules/ws/README.md",
+   "sha256": "9fee727f0a8c7fbebca126ba23e7449ffaf6b7cfb871b7bf80a19018fe8218f4",
+   "size": 15322
+  },
+  {
+   "path": "node_modules/ws/browser.js",
+   "sha256": "010da44addea1d88b2b732540c3f1fd0cbcb28926b96623d4c64222e0ead2d0e",
+   "size": 176
+  },
+  {
+   "path": "node_modules/ws/index.js",
+   "sha256": "924564d5be26d59b9682c4263f68320e48dde7240bd2d1ad17ec305537429dd2",
+   "size": 796
+  },
+  {
+   "path": "node_modules/ws/package.json",
+   "sha256": "3222d832684c0b2d73346c6af4ac1b66ff171612628360c6891abf3bc824ed4c",
+   "size": 1829
+  },
+  {
+   "path": "node_modules/ws/wrapper.mjs",
+   "sha256": "fe154662301fd558f935f9c217fccbe7a7dac02ff39e648a000589403ff27c7f",
+   "size": 554
+  },
+  {
+   "path": "node_modules/ws/lib/buffer-util.js",
+   "sha256": "623dc330f5b5893ce08d37a373a8c2009fa8bb287ded91fdd64e435457e0fcca",
+   "size": 4591
+  },
+  {
+   "path": "node_modules/ws/lib/constants.js",
+   "sha256": "391e823142b8b370e55a2fd32b022deaf03b8415c56000009674ebc86a0b4f86",
+   "size": 503
+  },
+  {
+   "path": "node_modules/ws/lib/event-target.js",
+   "sha256": "c45d3c6e12d170c860c0c3f1a050aa0f864d9806632b609a1e607d675aba128c",
+   "size": 7321
+  },
+  {
+   "path": "node_modules/ws/lib/extension.js",
+   "sha256": "852564f0f6b460287043803eae732666fb5610f676874354fc89f06aa4e986ed",
+   "size": 6183
+  },
+  {
+   "path": "node_modules/ws/lib/limiter.js",
+   "sha256": "e0469d4b83f6ba764b15f80e1766b75c136fbff68f048f4c050f0b1c7f065f69",
+   "size": 1034
+  },
+  {
+   "path": "node_modules/ws/lib/permessage-deflate.js",
+   "sha256": "0ae32d7dda0ce24d9db8ee36ecfa24204e2a03b6596cd922a81a25e7a2dc4ffd",
+   "size": 16124
+  },
+  {
+   "path": "node_modules/ws/lib/receiver.js",
+   "sha256": "f649de29a73c072f9e4d1c283b14e874a2528f357cf1ba921803da41893093b0",
+   "size": 19093
+  },
+  {
+   "path": "node_modules/ws/lib/sender.js",
+   "sha256": "b343e24310aeb924e713767fb7cd445bccf4f3cc3504ceb2c56ce76b89c1cf45",
+   "size": 16962
+  },
+  {
+   "path": "node_modules/ws/lib/stream.js",
+   "sha256": "a56fcb6e2b152097ee820b6f5410b1f71e59819b45d08d9f8bda588fe39070ec",
+   "size": 4204
+  },
+  {
+   "path": "node_modules/ws/lib/subprotocol.js",
+   "sha256": "be3f6323d6f549568577dcba9004c1479d95c65a7abb0fe0c582875b9fac0b7c",
+   "size": 1498
+  },
+  {
+   "path": "node_modules/ws/lib/validation.js",
+   "sha256": "ccf4c146401e00fa0e5d46ededf256e53a2b5ace832880933566f9a26d22e62e",
+   "size": 3902
+  },
+  {
+   "path": "node_modules/ws/lib/websocket-server.js",
+   "sha256": "831d11e8b717c2f0729246a44e735ccf6645bbff08804f1e0698f1ca2d78e248",
+   "size": 17264
+  },
+  {
+   "path": "node_modules/ws/lib/websocket.js",
+   "sha256": "80be452383aab2073f632abf3825f61454e458fc6487b05d770ee15bb0ff5a23",
+   "size": 39986
+  }
+ ]
+}

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>奶龙桌面助理</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="bg"></div>
+<header>
+  <div class="logo"><span id="logo-icon"></span>奶龙 <span>DESKTOP ASSISTANT</span></div>
+  <div id="usage" title="DeepSeek 用量（本机统计）">用量：还没调用</div>
+  <button id="btn-settings" class="ghost">设置</button>
+</header>
+
+<main>
+  <section id="left">
+    <div id="orb-wrap">
+      <canvas id="orb" width="420" height="420"></canvas>
+      <div id="state">待机</div>
+    </div>
+    <div id="plugins"></div>
+    <div id="projects-box">
+      <h3>长期记忆 · 项目进度</h3>
+      <div id="projects"></div>
+    </div>
+  </section>
+
+  <section id="center">
+    <div id="chat"></div>
+    <div id="drafts-box">
+      <h3>待确认队列 <small>（回留言/私信/邮件的草稿，点确认才算数，不会自动发）</small></h3>
+      <div id="drafts"></div>
+    </div>
+    <div id="inputbar">
+      <button id="btn-mic" title="语音输入" aria-label="语音输入"></button>
+      <textarea id="input" rows="2" placeholder="打字，或者点麦克风说话。试试：打开 bilibili.com / 记住项目：抖音，进度 刚发一条 / 10分钟后提醒我开播 / 放轻音乐"></textarea>
+      <button id="btn-send">发送</button>
+    </div>
+    <label id="voice-toggle"><input type="checkbox" id="chk-voice" checked> 语音回复（自然语音，逐句播）</label>
+  </section>
+
+  <section id="right">
+    <div id="preview-head">
+      <h3>预览台</h3>
+      <button id="btn-preview-file" class="ghost">选文件预览</button>
+      <button id="btn-open-file" class="ghost">打开文件</button>
+    </div>
+    <div id="preview"><p class="hint">成果、网页、图片、文本会展示在这里。<br>在对话里说“打开 某个网址”，或点上面选文件。</p></div>
+  </section>
+</main>
+
+<!-- 第一次打开 / 设置 -->
+<div id="modal-settings" class="modal hidden">
+  <div class="card">
+    <h2>先填一次 DeepSeek 密钥</h2>
+    <p>这是你自己的 DeepSeek API 密钥。粘贴一次，只存在你这台电脑本地，之后不用再填。<b>不要把密钥发到任何聊天里。</b></p>
+    <label>DeepSeek 密钥 <input id="set-key" type="password" placeholder="sk-..."></label>
+    <label>模型
+      <select id="set-model">
+        <option value="deepseek-chat">deepseek-chat（便宜，默认）</option>
+        <option value="deepseek-reasoner">deepseek-reasoner（更聪明，更贵）</option>
+      </select>
+    </label>
+    <label>声音（自然神经语音，不花钱）
+      <select id="set-voice">
+        <option value="xiaoxiao">晓晓 · 女声，自然（默认）</option>
+        <option value="yunxi">云希 · 男声，自然</option>
+        <option value="xiaoyi">晓伊 · 女声，活泼</option>
+        <option value="yunjian">云健 · 男声，沉稳</option>
+      </select>
+    </label>
+    <div class="row"><button id="btn-voice-test" class="ghost">试听一下</button></div>
+    <label>MOSS 克隆音色密钥（填了优先用克隆音色，可空）
+      <input id="set-moss" type="password" placeholder="在 platform.moss.cn 控制台创建的 API Key">
+    </label>
+    <label>MOSS 音色 ID（voice_id，和上面密钥一起填）
+      <input id="set-moss-voice" type="text" placeholder="音色库卡片上复制的那串 ID">
+    </label>
+    <p class="hint">两个都填了就用克隆音色说话，逐句生成播；<b>这是付费的，按字数扣 MOSS 积分</b>（约 40 积分/1万字，以 MOSS 官网为准）。没填或 MOSS 连不上，自动换回上面免费的自然语音，不会没声。密钥和音色 ID 只存在这台电脑，<b>不要发到任何聊天里</b>。试听按钮：填了 MOSS 就试听克隆音色（试听也扣一点积分）。</p>
+    <div class="row">
+      <button id="btn-save-settings">保存</button>
+      <button id="btn-clear-memory" class="danger">清空记忆</button>
+      <button id="btn-check-update" class="ghost">检查更新</button>
+      <button id="btn-update" class="ghost">选小补丁包（备用）</button>
+    <p class="hint" id="update-hint">以后自动更新：打开软件会自动检查，有新版自己下载装好重启，不用你下载。也可以点「检查更新」。密钥和记忆不丢。</p>
+  </div>
+</div>
+
+<!-- 人工审批 -->
+<div id="modal-approve" class="modal hidden">
+  <div class="card">
+    <h2 id="approve-title">确认一下</h2>
+    <p id="approve-detail"></p>
+    <div class="row">
+      <button id="btn-approve-yes" class="danger">确认执行</button>
+      <button id="btn-approve-no">取消</button>
+    </div>
+  </div>
+</div>
+
+<script src="icons.js"></script>
+<script src="core.js"></script>
+<script src="particles.js"></script>
+<script src="plugins.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
