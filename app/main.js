@@ -110,6 +110,7 @@ ipcMain.handle('app:info', () => ({ version: app.getVersion(), store: storePath(
 // 自然神经语音：逐句合成 mp3 给界面播；失败返回 ok:false，界面自动回退系统语音
 const tts = require('./tts');
 const mossTts = require('./moss-tts');
+let mossCooldownUntil = 0; // MOSS 慢/失败熔断到期时间
 ipcMain.handle('tts:warm', (_e, moss) => {
   tts.warm();
   if (moss && moss.key && moss.voiceId) mossTts.warm(); // MOSS 也预连接
@@ -124,19 +125,24 @@ ipcMain.handle('tts:stream', async (e, id, text, voice, moss) => {
     }
   };
   let emitted = false;
-  if (moss && moss.key && moss.voiceId) {
+  // MOSS 熔断：失败或首块超过3.5秒，接下来2分钟直接用免费语音，
+  // 免得每一句都先干等 MOSS，越等越慢。2分钟后自动再试克隆音色。
+  if (moss && moss.key && moss.voiceId && Date.now() >= mossCooldownUntil) {
+    const t0 = Date.now(); let firstChunkMs = null;
     try {
       await mossTts.synthesize(String(text || ''), moss.key, moss.voiceId, {
-        firstChunkTimeoutMs: 6000,
-        onChunk: (buf, meta) => { emitted = true; send('pcm', buf, meta); }
+        firstChunkTimeoutMs: 4000,
+        onChunk: (buf, meta) => { if (firstChunkMs === null) firstChunkMs = Date.now() - t0; emitted = true; send('pcm', buf, meta); }
       });
-      return { ok: true, engine: 'moss', streamed: emitted };
+      if (firstChunkMs !== null && firstChunkMs > 3500) mossCooldownUntil = Date.now() + 120000;
+      return { ok: true, engine: 'moss', streamed: emitted, firstChunkMs };
     } catch (err) {
+      mossCooldownUntil = Date.now() + 120000;
       if (emitted) return { ok: true, engine: 'moss', streamed: true, partial: true }; // 已出声就不重播
       // MOSS 没出声就失败：落到下面免费语音，原因带回去提示一次
       try {
         await tts.synthesize(String(text || ''), String(voice || 'xiaoxiao'), {
-          firstChunkTimeoutMs: 6000,
+          firstChunkTimeoutMs: 4000,
           onChunk: (buf) => { emitted = true; send('mp3', buf); }
         });
         return { ok: true, engine: 'edge', streamed: emitted, mossError: String(err.message || err) };
@@ -147,7 +153,7 @@ ipcMain.handle('tts:stream', async (e, id, text, voice, moss) => {
   }
   try {
     await tts.synthesize(String(text || ''), String(voice || 'xiaoxiao'), {
-      firstChunkTimeoutMs: 6000,
+      firstChunkTimeoutMs: 4000,
       onChunk: (buf) => { emitted = true; send('mp3', buf); }
     });
     return { ok: true, engine: 'edge', streamed: emitted };

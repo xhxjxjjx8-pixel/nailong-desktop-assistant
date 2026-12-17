@@ -4,7 +4,7 @@
 
   function defaultStore() {
     return {
-      settings: { apiKey: '', model: 'deepseek-chat', voiceReply: true, voice: 'xiaoxiao', mossKey: '', mossVoiceId: '', maxContextChars: 12000 },
+      settings: { apiKey: '', model: 'deepseek-chat', voiceReply: true, voice: 'xiaoxiao', mossKey: '', mossVoiceId: '', maxContextChars: 6000 },
       messages: [],        // {role, content, ts}
       projects: [],        // {name, progress, notes, updated}
       drafts: [],          // {id, kind, title, content, status: pending|approved, ts}
@@ -20,10 +20,11 @@
       return '项目《' + p.name + '》进度：' + p.progress + (p.notes ? '；备注：' + p.notes : '');
     }).join('\n');
     if (proj) msgs.push({ role: 'system', content: '长期记忆（项目进度）：\n' + proj });
-    var cap = (store.settings && store.settings.maxContextChars) || 12000;
+    // 上限6000字：带太多历史大模型首字就慢，旧设置里存的12000也压到6000
+    var cap = Math.min((store.settings && store.settings.maxContextChars) || 6000, 6000);
     var recent = [];
     var used = 0;
-    for (var i = store.messages.length - 1; i >= 0; i--) {
+    for (var i = store.messages.length - 1; i >= 0 && recent.length < 24; i--) {
       var m = store.messages[i];
       if (used + m.content.length > cap && recent.length) break;
       recent.unshift({ role: m.role, content: m.content });
@@ -100,10 +101,9 @@
   }
 
   // 流式语音：把边生成边到的文字切成整句，整句一到就播，不等全文。
-  // opts.first=true 表示这是回复的第一句：到第一个逗号/顿号/冒号（至少3字）就先切出来播，
-  // 不等整句生成完，第一声出得快；第一句一直没标点、攒够15字也先切12字播（补逗号，
-  // 语调不落死），免得大模型第一句写成长句时干等。后面句子仍按整句切，不牺牲自然度。
-  // 长句超过30字还没句号，也在逗号处切一刀，免得干等。
+  // opts.first=true 表示这是回复开头（前两段）：到第一个逗号就先切出来播（哪怕只有
+  // “好，”），不等整句；9字内没标点就先切7字播（补逗号语调不落死）。首段越短，
+  // 等大模型攒字的时��越短，第一声越快。长句超过18字还没句号，也在逗号处切一刀。
   function splitSentences(buffer, opts) {
     var sentences = [];
     var rest = buffer;
@@ -114,17 +114,17 @@
       m = rest.match(re);
       // 第一句提前切：整句还没到、或整句太长时，先切到第一个小分句
       if (first && sentences.length === 0) {
-        var clause = rest.match(/^([\s\S]{3,}?[，、：,:])/);
+        var clause = rest.match(/^([\s\S]{1,9}?[，、：,:])/);
         if (clause && (!m || clause[1].length < m[1].length)) {
           var cs = clause[1].trim();
           if (cs) sentences.push(cs);
           rest = rest.slice(clause[1].length);
           continue;
         }
-        // 第一句没标点又攒太长：先切12字出声，剩下的接着生成
-        if (!m && rest.length >= 15) {
-          sentences.push(rest.slice(0, 12).trim() + '，');
-          rest = rest.slice(12);
+        // 开头没标点又攒太长：先切7字出声，剩下的接着生成
+        if (!m && rest.length >= 9 && !(opts && opts.noHardCut)) {
+          sentences.push(rest.slice(0, 7).trim() + '，');
+          rest = rest.slice(7);
           continue;
         }
       }
@@ -135,9 +135,9 @@
         continue;
       }
       // 没有整句：太长就在最后一个逗号处切，剩下的继续等
-      if (rest.length > 30) {
+      if (rest.length > 18) {
         var cut = Math.max(rest.lastIndexOf('，'), rest.lastIndexOf('、'), rest.lastIndexOf('：'));
-        if (cut >= 12) {
+        if (cut >= 8) {
           var part = rest.slice(0, cut + 1).trim();
           if (part) sentences.push(part);
           rest = rest.slice(cut + 1);

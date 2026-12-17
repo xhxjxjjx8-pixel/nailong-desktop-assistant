@@ -7,7 +7,8 @@
   var SYSTEM = '你是奶龙，用户的桌面私人助理。说话用大白话、简单直接，像朋友聊天，不要作文腔。' +
     '你记得他的项目进度（在长期记忆里）。不知道的就说不知道，不要编。' +
     '回留言/发消息这类事你只能写草稿、等他确认，不能自己发。' +
-    '回复时第一句先说短的（十来个字），再展开说，因为第一句会先念出来。';
+    '回复时第一句不超过8个字，比如“好，我听着。”，再展开说，因为第一句会先念出来。' +
+    '总回复尽量短，没问细节就别长篇大论。';
 
   var $ = function (id) { return document.getElementById(id); };
 
@@ -43,7 +44,8 @@
   }
   function renderUsage() {
     var u = store.usage;
-    $('usage').textContent = '用量：调用 ' + u.calls + ' 次 · 合计 ' + u.total + ' tokens（模型 ' + store.settings.model + '）';
+    $('usage').textContent = '用量：调用 ' + u.calls + ' 次 · 合计 ' + u.total + ' tokens（模型 ' + store.settings.model + '）' +
+      (lastTiming ? ' · 首字 ' + (lastTiming.firstText / 1000).toFixed(1) + '秒 · 首声 ' + (lastTiming.firstVoice / 1000).toFixed(1) + '秒' : '');
   }
   function renderDrafts() {
     var box = $('drafts');
@@ -139,6 +141,7 @@
     });
   }
   var mossWarned = false;
+  var replyStartAt = 0, replyFirstTextAt = 0, lastTiming = null; // 计时：首字/首声多久，显示在顶栏方便查慢在哪
   function mossCfg() {
     return (store.settings.mossKey && store.settings.mossVoiceId)
       ? { key: store.settings.mossKey, voiceId: store.settings.mossVoiceId } : null;
@@ -146,7 +149,7 @@
   // 流式合成：主进程音频块一到就推过来，这里逐块播，第一声不等整句生成完。
   var streamSeq = 0;
   var streamRegistry = {}; // id -> stream
-  var synthActive = 0;     // 正在生成的句数，封顶3句并行预生成
+  var synthActive = 0;     // 正在生成的句数，封顶4句并行预生成
   var currentItem = null;  // 正在播的这句，打断时也要作废它（它已不在队列里）
   function b64ToBytes(b64) {
     var bin = atob(b64), arr = new Uint8Array(bin.length);
@@ -161,6 +164,10 @@
       if (chunk.sampleRate) st.sampleRate = chunk.sampleRate;
       if (chunk.channels) st.channels = chunk.channels;
       st.chunks.push(b64ToBytes(chunk.data));
+      if (replyStartAt && st.chunks.length === 1) {
+        lastTiming = { firstText: replyFirstTextAt ? replyFirstTextAt - replyStartAt : 0, firstVoice: Date.now() - replyStartAt };
+        replyStartAt = 0; renderUsage();
+      }
       st.notify();
     });
   }
@@ -238,7 +245,7 @@
     if (!audioCtx) audioCtx = new Ctx();
     try { await audioCtx.resume(); } catch (e) {}
     var gain = audioCtx.createGain(); gain.connect(audioCtx.destination);
-    var nextTime = audioCtx.currentTime + 0.03;
+    var nextTime = audioCtx.currentTime + 0.01;
     var idx = 0, stopped = false;
     var finishResolve;
     var finished = new Promise(function (r) { finishResolve = r; });
@@ -262,7 +269,7 @@
           }
           var src = audioCtx.createBufferSource();
           src.buffer = buf; src.connect(gain);
-          var at = Math.max(nextTime, audioCtx.currentTime + 0.02);
+          var at = Math.max(nextTime, audioCtx.currentTime + 0.005);
           src.start(at);
           nextTime = at + buf.duration;
         }
@@ -367,8 +374,8 @@
     window.Orb.setState('speaking');
     try {
       while (speakQueue.length && gen === speechGen) {
-        // 前3句并行预生成，播的时候不用等
-        speakQueue.slice(0, 3).forEach(startSynth);
+        // 前4句并行预生成，播的时候不用等
+        speakQueue.slice(0, 4).forEach(startSynth);
         var item = speakQueue.shift();
         currentItem = item;
         if (!$('chk-voice').checked && !item.force) continue;
@@ -390,7 +397,7 @@
     if ((!$('chk-voice').checked && !force) || !text) return;
     var item = { text: text, stream: null, force: !!force };
     speakQueue.push(item);
-    if (synthActive < 3) startSynth(item); // 队列不长时立刻并行生成
+    if (synthActive < 4) startSynth(item); // 队列不长时立刻并行生成
     pumpSpeech();
   }
   function stopSpeech() {
@@ -404,16 +411,16 @@
     if (currentPlayDone) { var f = currentPlayDone; currentPlayDone = null; f(); }
   }
   $('chk-voice').addEventListener('change', function () { if (!$('chk-voice').checked) stopSpeech(); });
-  var ttsFirstPending = true; // 下一句是回复的第一句时提前切小分句，第一声出得快
+  var ttsEarlyLeft = 2; // 回复前两段提前切小分句，第一声出得快、第二段也不等整句
   function feedTTS(chunk, flush) {
     ttsBuffer += chunk;
-    var r = Core.splitSentences(ttsBuffer, { first: ttsFirstPending });
-    if (r.sentences.length) ttsFirstPending = false;
+    var r = Core.splitSentences(ttsBuffer, { first: ttsEarlyLeft > 0, noHardCut: ttsEarlyLeft < 2 });
+    if (r.sentences.length) ttsEarlyLeft = Math.max(0, ttsEarlyLeft - r.sentences.length);
     r.sentences.forEach(speakSentence);
     ttsBuffer = r.rest;
     if (flush) {
       if (ttsBuffer.trim()) { speakSentence(ttsBuffer.trim()); ttsBuffer = ''; }
-      ttsFirstPending = true; // 下一段回复重新算第一句
+      ttsEarlyLeft = 2; // 下一段回复重新算开头
     }
   }
 
@@ -421,6 +428,7 @@
   async function aiChat(userText) {
     if (!store.settings.apiKey) { openSettings(); addMsg('system', '先填一次 DeepSeek 密钥，我才能聊天。密钥只存在你这台电脑。'); return; }
     window.Orb.setState('thinking');
+    replyStartAt = Date.now(); replyFirstTextAt = 0;
     store.messages.push({ role: 'user', content: userText, ts: Date.now() });
     var bubble = addMsg('assistant', '');
     var full = '';
@@ -431,7 +439,7 @@
         body: JSON.stringify({
           model: store.settings.model,
           messages: Core.buildContext(store, SYSTEM),
-          stream: true, stream_options: { include_usage: true }
+          stream: true, stream_options: { include_usage: true }, max_tokens: 700
         })
       });
       if (!resp.ok) throw new Error('接口返回 ' + resp.status + '：' + (await resp.text()).slice(0, 200));
@@ -451,7 +459,7 @@
           var json = JSON.parse(payload);
           if (json.usage) Core.addUsage(store, json.usage);
           var delta = json.choices && json.choices[0] && json.choices[0].delta && json.choices[0].delta.content;
-          if (delta) { full += delta; bubble.textContent = full; $('chat').scrollTop = $('chat').scrollHeight; feedTTS(delta, false); }
+          if (delta) { if (!replyFirstTextAt) replyFirstTextAt = Date.now(); full += delta; bubble.textContent = full; $('chat').scrollTop = $('chat').scrollHeight; feedTTS(delta, false); }
         }
       }
       feedTTS('', true);
@@ -572,6 +580,10 @@
     if (!text) return;
     $('input').value = '';
     stopSpeech(); // 你说话了，我先停嘴
+    try { // 趁点击手势把音频引擎唤醒，第一声不用等 resume
+      var ACtx = window.AudioContext || window.webkitAudioContext;
+      if (ACtx) { if (!audioCtx) audioCtx = new ACtx(); if (audioCtx.state === 'suspended') audioCtx.resume(); }
+    } catch (e) {}
     if (window.bridge.ttsWarm) window.bridge.ttsWarm(mossCfg()); // 大模型思考时先把语音连接建好，回复第一声不用等握手
     addMsg('user', text);
     if (pendingAsk) { var r = pendingAsk; pendingAsk = null; r(text); return; }

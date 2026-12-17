@@ -1,20 +1,20 @@
 {
- "version": "2.0.0",
+ "version": "2.1.0",
  "notes": "奶龙桌面助理自动更新",
  "files": [
   {
    "path": "main.js",
-   "sha256": "5f384de3472dc446393376d75cd7e3b02727f590db1d6e05c23be4bac9b86d6e",
-   "size": 8841
+   "sha256": "1d514aa1902d16891f1a481e5eebef4e2a8e33ae3a97e1f4811f8ace44a56003",
+   "size": 9392
   },
   {
    "path": "moss-tts.js",
-   "sha256": "7e35b884a0dc84e3d581a2171d92230a3e32d2f0eb888e8efead4e53128d16bc",
-   "size": 6554
+   "sha256": "178a6dd385a53e4da3fb6688f753a9d14d4cf5610c5d68bbff632ef0dc976cb6",
+   "size": 6682
   },
   {
    "path": "package.json",
-   "sha256": "f7ac66e2ec1f3fe6eb1ca68db98eaae21320c628b8f538137396c8d778b386a2",
+   "sha256": "6c89e9f6fbe577aa4c2b8a6c0b9957b7c0267d22e5b176d4672559c77a62cad5",
    "size": 156
   },
   {
@@ -24,7 +24,7 @@
   },
   {
    "path": "tts.js",
-   "sha256": "2a0894ccd080a5c5b21623dfb7e51d2d70e0bb6e06c5d8c6caf7a239bf5e9018",
+   "sha256": "9719543d93c85c5dd0e1c36d318d2f22d269242429c0bd13778261320716e7d7",
    "size": 13007
   },
   {
@@ -34,13 +34,13 @@
   },
   {
    "path": "renderer/app.js",
-   "sha256": "db8e024f68f4242601003a8151d0e8966b32cda995dd9ed3c602d94bba30dabd",
-   "size": 32448
+   "sha256": "b17a311d509a115cc81e6ef80740e85d86603a804d7dcb74fa789b275dcf04aa",
+   "size": 33515
   },
   {
    "path": "renderer/core.js",
-   "sha256": "97764dcac8730a93ad7bc04213add99676d0bde6f6e087502b430485e42b7b89",
-   "size": 7110
+   "sha256": "ba1f40d4e6edca508cc24d53301c92c5e9d8d4596fc5670c811f7d99dc05777f",
+   "size": 7172
   },
   {
    "path": "renderer/icons.js",
@@ -49,8 +49,8 @@
   },
   {
    "path": "renderer/index.html",
-   "sha256": "0a6e15fa5d98e86b2412307d17fc629a45ba51098e4f96d041602a259a215eaa",
-   "size": 4927
+   "sha256": "5d2f05b8db248aabe65041edb417bdeff31c5caa8a3c2ae24743382bba36b4a0",
+   "size": 5034
   },
   {
    "path": "renderer/particles.js",

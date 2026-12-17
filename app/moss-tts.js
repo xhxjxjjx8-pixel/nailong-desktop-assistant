@@ -17,14 +17,17 @@ let warmCooldownUntil = 0;
 function warm() {
   if (Date.now() < warmCooldownUntil) return;
   warmCooldownUntil = Date.now() + 20000;
-  try {
-    const r = https.request('https://api.mosi.cn/', { method: 'HEAD', agent, timeout: 8000 }, (res) => {
-      res.resume();
-    });
-    r.on('error', () => {});
-    r.on('timeout', () => r.destroy());
-    r.end();
-  } catch (e) {}
+  // 一次预建3条连接：前几句并行生成时不用各自再握手
+  for (let i = 0; i < 3; i++) {
+    try {
+      const r = https.request('https://api.mosi.cn/', { method: 'HEAD', agent, timeout: 8000 }, (res) => {
+        res.resume();
+      });
+      r.on('error', () => {});
+      r.on('timeout', () => r.destroy());
+      r.end();
+    } catch (e) {}
+  }
 }
 
 // 组请求（单独导出，方便无密钥时测请求构造对不对）

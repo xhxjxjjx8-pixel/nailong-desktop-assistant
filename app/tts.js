@@ -103,7 +103,7 @@ function buildSsml(text, voiceKey) {
 
 // ---- 连接池：提前建好连接放着，合成时直接用，省 TLS+握手，第一声出得快 ----
 // 用完的连接放回池里复用；服务器把闲置连接断了也没事，合成失败会自动换新连接重试一次。
-const POOL_MAX = 3; // 队列前3句并行预生成，池子要够3条
+const POOL_MAX = 4; // 队列前4句并行预生成，池子要够4条
 const POOL_MAX_AGE_MS = 90000; // 闲置超过90秒的连接不用了，怕已被服务器断掉
 const pool = [];               // {ws, born}
 let warming = 0;
