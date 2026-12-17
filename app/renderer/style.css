@@ -118,3 +118,13 @@ section{padding:var(--pad);min-width:0}
   .plugin{padding:7px 8px;font-size:12px}
   .plugin>span{display:none}
 }
+
+/* ===== v2.3 窗口一体化：无边框深色标题栏 ===== */
+header{-webkit-app-region:drag;user-select:none;padding-top:6px;padding-bottom:6px}
+header button,#win-controls{-webkit-app-region:no-drag}
+#win-controls{display:flex;gap:2px;margin-left:6px;flex:none}
+.win-btn{width:44px;height:32px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:0;border-radius:6px;color:#bfefff;cursor:pointer}
+.win-btn:hover{background:rgba(90,180,255,.22);filter:none}
+#win-close:hover{background:#c42b1c;color:#fff}
+header{position:relative;z-index:20;background:rgba(5,7,15,.55)}
+.modal{padding-top:52px}

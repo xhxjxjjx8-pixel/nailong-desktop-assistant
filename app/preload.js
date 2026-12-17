@@ -16,5 +16,9 @@ contextBridge.exposeInMainWorld('bridge', {
   info: () => ipcRenderer.invoke('app:info'),
   updatePatch: () => ipcRenderer.invoke('update:pick-patch'),
   checkUpdate: () => ipcRenderer.invoke('update:check'),
+  winMinimize: () => ipcRenderer.invoke('win:minimize'),
+  winMaximizeToggle: () => ipcRenderer.invoke('win:maximize-toggle'),
+  winClose: () => ipcRenderer.invoke('win:close'),
+  onWinState: (cb) => ipcRenderer.on('win:state', (_e, st) => cb(st)),
   onUpdateStatus: (cb) => ipcRenderer.on('update:status', (_e, msg) => cb(msg))
 });

@@ -655,6 +655,19 @@
     $('modal-settings').classList.remove('hidden');
   }
   $('btn-settings').onclick = openSettings;
+  // 自定义标题栏（无边框窗口一体化）
+  var MAX_SVG = '<svg width="12" height="12" viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>';
+  var RESTORE_SVG = '<svg width="12" height="12" viewBox="0 0 12 12"><rect x="1" y="3.5" width="7.5" height="7.5" fill="none" stroke="currentColor" stroke-width="1.1"/><path d="M3.5 3.5v-2h7.5v7.5h-2" fill="none" stroke="currentColor" stroke-width="1.1"/></svg>';
+  function setMaxIcon(maxed) { var b = $('win-max'); if (b) { b.innerHTML = maxed ? RESTORE_SVG : MAX_SVG; b.title = maxed ? '还原' : '最大化'; } }
+  if (window.bridge.winMinimize) {
+    $('win-min').onclick = function () { window.bridge.winMinimize(); };
+    $('win-max').onclick = async function () { setMaxIcon(await window.bridge.winMaximizeToggle()); };
+    $('win-close').onclick = function () { window.bridge.winClose(); };
+    if (window.bridge.onWinState) window.bridge.onWinState(function (st) { setMaxIcon(!!st.maximized); });
+    document.querySelector('header').addEventListener('dblclick', function (e) {
+      if (!e.target.closest('button')) $('win-max').click(); // 双击标题栏最大化/还原
+    });
+  }
   $('btn-voice-test').onclick = function () {
     store.settings.voice = $('set-voice').value; // 先按选中的音色试听，保存后长期生效
     store.settings.mossKey = $('set-moss').value.trim(); // 填了 MOSS 就试听克隆音色

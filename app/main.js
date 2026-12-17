@@ -13,6 +13,7 @@ function createWindow() {
   win = new BrowserWindow({
     width: W, height: H, minWidth: 640, minHeight: 520,
     backgroundColor: '#05070f', autoHideMenuBar: true,
+    frame: false, // 无边框：去掉白色系统标题栏，用界面自己的深色标题栏融为一体
     title: '奶龙桌面助理',
     icon: path.join(__dirname, 'icon.png'),
     webPreferences: {
@@ -20,6 +21,8 @@ function createWindow() {
       contextIsolation: true, nodeIntegration: false
     }
   });
+  const sendState = () => { if (!win.isDestroyed()) win.webContents.send('win:state', { maximized: win.isMaximized() }); };
+  win.on('maximize', sendState); win.on('unmaximize', sendState);
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
 }
 
@@ -109,6 +112,10 @@ async function autoUpdate(manual) {
   } finally { updating = false; }
 }
 ipcMain.handle('update:check', () => autoUpdate(true));
+// 自定义标题栏按钮（无边框窗口）
+ipcMain.handle('win:minimize', () => { if (win) win.minimize(); return true; });
+ipcMain.handle('win:maximize-toggle', () => { if (win) { if (win.isMaximized()) win.unmaximize(); else win.maximize(); } return win ? win.isMaximized() : false; });
+ipcMain.handle('win:close', () => { if (win) win.close(); return true; });
 ipcMain.handle('app:info', () => ({ version: app.getVersion(), store: storePath(), platform: process.platform }));
 
 // 自然神经语音：逐句合成 mp3 给界面播；失败返回 ok:false，界面自动回退系统语音
