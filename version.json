@@ -29,8 +29,8 @@
   },
   {
    "path": "updater.js",
-   "sha256": "8846a9b60e3bea05732bca93b0adf4f1b912ec4dbe9df57555e91319f5e0f237",
-   "size": 9422
+   "sha256": "218c8122777251a1de4d8c63a7eb54418dd2c84a5d680591a8baaf71e6e34c50",
+   "size": 9636
   },
   {
    "path": "renderer/app.js",

@@ -126,16 +126,18 @@ function fetchBuf(url, timeoutMs) {
 }
 // 检查有没有新版。baseUrl 可注入（测试用），默认固定网址。
 async function checkForUpdate(currentVersion, baseUrl) {
-  let lastErr;
+  // 每个源都试，取版本号最高的（jsDelivr 有缓存可能旧，raw 连不上时靠它兜底）
+  let best = null, lastErr;
   for (const base of basesOf(baseUrl)) {
     try {
       const buf = await fetchBuf(base + 'version.json?t=' + Date.now(), 10000);
       const meta = JSON.parse(buf.toString('utf8'));
       if (!meta.version || !Array.isArray(meta.files)) throw new Error('更新信息格式不对');
-      return { meta, base, hasUpdate: compareVersion(meta.version, currentVersion) > 0 };
-    } catch (e) { lastErr = e; } // 这个源连不上，换下一个
+      if (!best || compareVersion(meta.version, best.meta.version) > 0) best = { meta, base };
+    } catch (e) { lastErr = e; }
   }
-  throw lastErr || new Error('更新网址连不上');
+  if (!best) throw lastErr || new Error('更新网址连不上');
+  return { meta: best.meta, base: best.base, hasUpdate: compareVersion(best.meta.version, currentVersion) > 0 };
 }
 // 下载新版代码文件、逐个校验 sha256、备份旧代码、覆盖；任何一步失败不改/回滚。
 async function downloadAndApply(currentVersion, appDir, workDir, baseUrl, onStatus) {
