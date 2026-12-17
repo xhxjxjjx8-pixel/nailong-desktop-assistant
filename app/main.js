@@ -95,6 +95,7 @@ ipcMain.handle('update:pick-patch', async () => {
 });
 // 自动更新：启动后自动检查固定网址，有新版自动下载安装重启；失败不崩、留在旧版。
 let updating = false;
+let updateFailNotified = false; // 失败只提示一次，不刷屏
 async function autoUpdate(manual) {
   if (updating) return { ok: false, msg: '正在检查更新…' };
   updating = true;
@@ -106,8 +107,8 @@ async function autoUpdate(manual) {
     else if (manual) send(res.msg);
     return { ok: true, updated: res.updated, version: res.version, msg: res.msg };
   } catch (e) {
-    const msg = '自动更新没成功（' + e.message + '），先用现在这版，不影响使用。';
-    if (manual) send(msg);
+    const msg = '自动更新没成功，先用现在这版，不影响使用。';
+    if (!updateFailNotified) { updateFailNotified = true; send(msg); }
     return { ok: false, msg };
   } finally { updating = false; }
 }

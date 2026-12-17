@@ -680,8 +680,10 @@
     var r = await window.bridge.checkUpdate();
     $('update-hint').textContent = r.msg || '检查完了';
   };
+  var shownUpdateMsgs = {};
   if (window.bridge.onUpdateStatus) window.bridge.onUpdateStatus(function (msg) {
-    $('update-hint').textContent = msg; addMsg('system', msg);
+    $('update-hint').textContent = msg;
+    if (!shownUpdateMsgs[msg]) { shownUpdateMsgs[msg] = 1; addMsg('system', msg); } // 同一条只提示一次
   });
   $('btn-update').onclick = async function () {
     $('update-hint').textContent = '选补丁包…';

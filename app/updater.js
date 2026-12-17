@@ -89,8 +89,17 @@ function applyPatch(appDir, patchZip, workDir) {
 const crypto = require('crypto');
 const https = require('https');
 const http = require('http');
-const UPDATE_BASE = 'https://raw.githubusercontent.com/xhxjxjjx8-pixel/nailong-desktop-assistant/main/';
+// 多镜像：jsDelivr 优先（国内网络通常能连），raw 备用；逐个试，一个连不上换下一个。
+const UPDATE_BASES = [
+  'https://cdn.jsdelivr.net/gh/xhxjxjjx8-pixel/nailong-desktop-assistant@main/',
+  'https://raw.githubusercontent.com/xhxjxjjx8-pixel/nailong-desktop-assistant/main/'
+];
+const UPDATE_BASE = UPDATE_BASES[0];
 const VERSION_URL = UPDATE_BASE + 'version.json';
+function basesOf(baseUrl) { // 测试可注入单个/多个地址
+  const list = !baseUrl ? UPDATE_BASES : (Array.isArray(baseUrl) ? baseUrl : [baseUrl]);
+  return list.map(b => b.endsWith('/') ? b : b + '/');
+}
 
 function compareVersion(a, b) { // a>b 返回1，a<b -1，相等0
   const pa = String(a).split('.').map(n => parseInt(n, 10) || 0);
@@ -117,16 +126,23 @@ function fetchBuf(url, timeoutMs) {
 }
 // 检查有没有新版。baseUrl 可注入（测试用），默认固定网址。
 async function checkForUpdate(currentVersion, baseUrl) {
-  const base = baseUrl || UPDATE_BASE;
-  const buf = await fetchBuf(base + 'version.json?t=' + Date.now());
-  const meta = JSON.parse(buf.toString('utf8'));
-  if (!meta.version || !Array.isArray(meta.files)) throw new Error('更新信息格式不对');
-  return { meta, hasUpdate: compareVersion(meta.version, currentVersion) > 0 };
+  let lastErr;
+  for (const base of basesOf(baseUrl)) {
+    try {
+      const buf = await fetchBuf(base + 'version.json?t=' + Date.now(), 10000);
+      const meta = JSON.parse(buf.toString('utf8'));
+      if (!meta.version || !Array.isArray(meta.files)) throw new Error('更新信息格式不对');
+      return { meta, base, hasUpdate: compareVersion(meta.version, currentVersion) > 0 };
+    } catch (e) { lastErr = e; } // 这个源连不上，换下一个
+  }
+  throw lastErr || new Error('更新网址连不上');
 }
 // 下载新版代码文件、逐个校验 sha256、备份旧代码、覆盖；任何一步失败不改/回滚。
 async function downloadAndApply(currentVersion, appDir, workDir, baseUrl, onStatus) {
-  const base = baseUrl || UPDATE_BASE;
-  const { meta, hasUpdate } = await checkForUpdate(currentVersion, base);
+  const bases = basesOf(baseUrl);
+  const { meta, hasUpdate, base: firstBase } = await checkForUpdate(currentVersion, bases);
+  // 下载文件时先用查版本成功的源，失败再逐个换其他源
+  const ordered = [firstBase, ...bases.filter(b => b !== firstBase)];
   if (!hasUpdate) return { updated: false, version: currentVersion, msg: '已经是最新版 v' + currentVersion };
   if (onStatus) onStatus('发现新版 v' + meta.version + '，正在自动下载…');
   const tmp = path.join(workDir, 'auto-update-tmp');
@@ -137,7 +153,12 @@ async function downloadAndApply(currentVersion, appDir, workDir, baseUrl, onStat
     for (const f of meta.files) {
       const rel = path.normalize(String(f.path || ''));
       if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) throw new Error('更新文件路径不合法：' + f.path);
-      const data = await fetchBuf(base + 'app/' + rel.split(path.sep).join('/') + '?t=' + Date.now());
+      let data, lastErr;
+      for (const base of ordered) {
+        try { data = await fetchBuf(base + 'app/' + rel.split(path.sep).join('/') + '?t=' + Date.now(), 10000); break; }
+        catch (e) { lastErr = e; }
+      }
+      if (!data) throw lastErr || new Error('更新文件下载失败：' + rel);
       const sha = crypto.createHash('sha256').update(data).digest('hex');
       if (f.sha256 && sha !== f.sha256) throw new Error('更新文件校验不过：' + rel);
       const out = path.join(tmp, rel);
@@ -160,4 +181,4 @@ async function downloadAndApply(currentVersion, appDir, workDir, baseUrl, onStat
     throw e;
   }
 }
-module.exports = { applyPatch, unzipTo, compareVersion, checkForUpdate, downloadAndApply, UPDATE_BASE, VERSION_URL };
+module.exports = { applyPatch, unzipTo, compareVersion, checkForUpdate, downloadAndApply, UPDATE_BASE, UPDATE_BASES, VERSION_URL };
